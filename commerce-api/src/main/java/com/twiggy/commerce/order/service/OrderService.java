@@ -187,5 +187,44 @@ public Order cancelOrder(Long orderId, String userId) {
 
     return orderRepository.save(order);
 }
+@Transactional
+public Order advanceOrderStatus(Long orderId) {
+
+    Order order = orderRepository.findById(orderId)
+            .orElseThrow(() -> new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Order not found"
+            ));
+
+    String nextStatus;
+
+    switch (order.getStatus()) {
+        case "PLACED":
+            nextStatus = "ACCEPTED";
+            break;
+
+        case "ACCEPTED":
+            nextStatus = "PREPARING";
+            break;
+
+        case "PREPARING":
+            nextStatus = "OUT_FOR_DELIVERY";
+            break;
+
+        case "OUT_FOR_DELIVERY":
+            nextStatus = "DELIVERED";
+            break;
+
+        default:
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Order cannot progress from status: " + order.getStatus()
+            );
+    }
+
+    order.setStatus(nextStatus);
+
+    return orderRepository.save(order);
+}
 
 }

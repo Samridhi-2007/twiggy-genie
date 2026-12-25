@@ -1,6 +1,8 @@
 
 package com.twiggy.commerce.order.controller;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -8,6 +10,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.twiggy.commerce.order.dto.OrderPreviewResponse;
 import com.twiggy.commerce.order.dto.OrderTrackingResponse;
@@ -25,31 +28,49 @@ public class OrderController {
     }
 
     @PostMapping("/preview")
-    public OrderPreviewResponse previewOrder(
-            @RequestParam String userId) {
+    public OrderPreviewResponse previewOrder(Authentication authentication) {
+
+        String userId = authentication.getName();
 
         return orderService.previewOrder(userId);
     }
 
     @PostMapping
     public Order placeOrder(
-            @RequestParam String userId,
+            Authentication authentication,
             @RequestParam String confirmationToken) {
+
+        String userId = authentication.getName();
 
         return orderService.placeOrder(userId, confirmationToken);
     }
+
     @GetMapping("/{orderId}/track")
-public OrderTrackingResponse trackOrder(
-        @PathVariable Long orderId,
-        @RequestParam String userId) {
+    public OrderTrackingResponse trackOrder(
+            Authentication authentication,
+            @PathVariable Long orderId) {
 
-    return orderService.trackOrder(orderId, userId);
-}
-@PutMapping("/{orderId}/cancel")
-public Order cancelOrder(
-        @PathVariable Long orderId,
-        @RequestParam String userId) {
+        String userId = authentication.getName();
 
-    return orderService.cancelOrder(orderId, userId);
+        return orderService.trackOrder(orderId, userId);
+    }
+
+    @PutMapping("/{orderId}/cancel")
+    public Order cancelOrder(
+            Authentication authentication,
+            @PathVariable Long orderId) {
+
+        String userId = authentication.getName();
+
+        return orderService.cancelOrder(orderId, userId);
+    }
+
+    @PutMapping("/{orderId}/advance-status")
+public Order advanceOrderStatus() {
+    throw new ResponseStatusException(
+            HttpStatus.FORBIDDEN,
+            "Order status updates are restricted to restaurant operations"
+    );
 }
+
 }
