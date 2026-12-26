@@ -15,7 +15,9 @@ function DishCard({ dish, cuisine, add, busy }) {
       {dish.description && <p className="muted">{dish.description}</p>}
       {dish.prep_minutes != null && <p className="muted">Prep time: {dish.prep_minutes} min</p>}
       {dish.rating != null && <span className="rating"><Star size={13} fill="currentColor"/> {dish.rating}</span>}
-      <p className="muted">Allergens: {Array.isArray(dish.allergens) && dish.allergens.length ? dish.allergens.map(label).join(', ') : 'Information unavailable'}</p>
+      <p className="muted">Allergens: {Array.isArray(dish.allergens)
+        ? (dish.allergens.length ? dish.allergens.map(label).join(', ') : 'None listed')
+        : 'Information unavailable'}</p>
       <div className="dish-bottom"><strong>{money(dish.price)}</strong>
         <div className="stepper"><button aria-label="Decrease quantity" disabled={quantity <= 1 || busy} onClick={() => setQuantity(quantity - 1)}><Minus size={15}/></button>
           <span>{quantity}</span><button aria-label="Increase quantity" disabled={quantity >= 20 || busy} onClick={() => setQuantity(quantity + 1)}><Plus size={15}/></button></div>

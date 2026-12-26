@@ -1,3 +1,4 @@
+
 package com.twiggy.commerce.user;
 
 import jakarta.persistence.*;
@@ -26,6 +27,7 @@ public class UserProfile {
     public UserProfile() {
     }
 
+    // Existing constructor for evaluation profiles
     public UserProfile(
             String diet,
             String city,
@@ -33,6 +35,21 @@ public class UserProfile {
             String allergens
     ) {
         this.id = UUID.randomUUID().toString();
+        this.diet = diet;
+        this.city = city;
+        this.budget = budget;
+        this.allergens = allergens;
+    }
+
+    // New constructor for customer profiles using the customer account ID
+    public UserProfile(
+            String id,
+            String diet,
+            String city,
+            BigDecimal budget,
+            String allergens
+    ) {
+        this.id = id;
         this.diet = diet;
         this.city = city;
         this.budget = budget;

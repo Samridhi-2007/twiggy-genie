@@ -1,8 +1,11 @@
+
 package com.twiggy.commerce.security;
 
 import java.io.IOException;
+import java.util.List;
 
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
@@ -36,26 +39,31 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
 
-        final String token = authHeader.substring(7);
+        final String token = authHeader.substring(7).trim();
 
         try {
             if (jwtService.isTokenValid(token)
                     && SecurityContextHolder.getContext().getAuthentication() == null) {
 
                 String userId = jwtService.extractUserId(token);
+                String identityType = jwtService.extractIdentityType(token);
 
                 UsernamePasswordAuthenticationToken authentication =
                         new UsernamePasswordAuthenticationToken(
                                 userId,
                                 null,
-                                java.util.Collections.emptyList()
+                                List.of(new SimpleGrantedAuthority(
+                                        "ROLE_" + identityType
+                                ))
                         );
 
                 authentication.setDetails(
-                        new WebAuthenticationDetailsSource().buildDetails(request)
+                        new WebAuthenticationDetailsSource()
+                                .buildDetails(request)
                 );
 
-                SecurityContextHolder.getContext().setAuthentication(authentication);
+                SecurityContextHolder.getContext()
+                        .setAuthentication(authentication);
             }
         } catch (Exception exception) {
             SecurityContextHolder.clearContext();

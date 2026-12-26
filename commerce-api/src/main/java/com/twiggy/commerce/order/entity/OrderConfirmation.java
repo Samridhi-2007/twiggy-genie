@@ -94,6 +94,12 @@ public class OrderConfirmation {
     @Column(nullable = false)
     private BigDecimal totalAmount;
 
+    @Column(precision = 10, scale = 2)
+    private BigDecimal budgetLimit;
+
+    public BigDecimal getBudgetLimit() { return budgetLimit; }
+    public void setBudgetLimit(BigDecimal budgetLimit) { this.budgetLimit = budgetLimit; }
+
     @Column(nullable = false)
     private LocalDateTime expiresAt;
 

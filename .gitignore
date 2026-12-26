@@ -1,0 +1,29 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+!**/.env.example
+
+# Secret and private key files
+*.pem
+*.key
+*.p12
+*.pfx
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Dependencies and local build output
+node_modules/
+commerce-api/target/
+genie-web/dist/
+coverage/
+.vite/
+*.log
+
+# Local editor and assistant state
+.idea/
+.vscode/
+.code0/
+.codex/

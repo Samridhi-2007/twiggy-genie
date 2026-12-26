@@ -7,8 +7,8 @@ React and Vite frontend for restaurant discovery, menus, cart, checkout, trackin
 Start the Commerce API on port 8080 with its PostgreSQL database available. From this directory run
 
 ```powershell
-npm install
-Copy-Item .env.example .env.local
+npm ci
+if (-not (Test-Path .env.local)) { Copy-Item .env.example .env.local }
 npm run dev
 ```
 
@@ -26,7 +26,8 @@ npm run preview
 | --- | --- | --- |
 | `VITE_COMMERCE_API_URL` | `/api` | Browser base URL for Commerce API requests |
 | `COMMERCE_PROXY_TARGET` | `http://localhost:8080` | Vite development proxy destination |
-| `VITE_GENIE_AGENT_URL` | Empty | Optional URL of a frontend compatible agent backend |
+| `GENIE_PROXY_TARGET` | `http://localhost:3002` | Vite development proxy destination for `/genie-api` |
+| `VITE_GENIE_AGENT_URL` | `/genie-api` | Browser base URL for agent requests |
 
 Vite environment values are public. Keep credentials and model keys on the server. In production, configure your host to route `/api` to Commerce, or set the browser base URL to an appropriate deployed API URL. Cross-origin deployments require a compatible server configuration.
 
@@ -38,7 +39,7 @@ Commerce supports adding and clearing cart items. Reducing quantities or removin
 
 There is no order history endpoint. The orders screen keeps orders placed or tracked during the current session and can look up an order by ID. Tracking responses do not include restaurant details, so a restaurant name is shown when known from placement.
 
-No frontend agent HTTP endpoint was present in the repository. Set `VITE_GENIE_AGENT_URL` to a backend that runs Gemini and invokes MCP. The frontend sends a JSON POST with `messages` (objects with `role` and `content`) and `preferences` (`city`, `diet`, `budget`, and `allergens`). When a session exists, the request includes its bearer token. The expected response is
+The included agent host runs with `npm start` from `gemini-agent/`. The frontend posts to `/genie-api/api/chat` through the Vite proxy. The request contains `conversationId`, `message` and `preferences` (`city`, `diet`, `budget`, and `allergens`). The session token accompanies the request. The response is JSON or an NDJSON stream with progress and a final result. A minimal result is
 
 ```json
 {
@@ -49,7 +50,7 @@ No frontend agent HTTP endpoint was present in the repository. Set `VITE_GENIE_A
 }
 ```
 
-Recommendations are optional. Dish recommendations can also include `dishId` and `price` alongside the restaurant ID. The agent backend is responsible for tool execution and for requiring explicit confirmation before placing an order. With no endpoint configured, chat shows a connection message.
+Results may include `cart`, `preview`, `confirmation`, `cartEdit` and `recommendations`. Order and cancellation confirmations are posted to `/api/confirm/order` and `/api/confirm/cancel` with `conversationId` and `confirmationId` after proxy rewriting. Cart edits use the existing Commerce clear and add operations. The agent host must be running for chat to work. See [agent setup](../gemini-agent/README.md).
 
 The Commerce dish model has no category or description fields. Menu filters use the available vegetarian classification. Restaurant vegetarian filtering checks the menus returned by Commerce. Missing allergen information is shown as unavailable. Food photographs are illustrative and do not represent individual restaurants or dishes.
 

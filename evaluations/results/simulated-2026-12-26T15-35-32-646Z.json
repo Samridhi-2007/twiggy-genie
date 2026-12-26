@@ -1,0 +1,1265 @@
+{
+  "provenance": {
+    "mode": "simulated",
+    "startedAt": "2026-12-26T15:35:32.646Z",
+    "finishedAt": "2026-12-26T15:35:32.692Z",
+    "model": "scripted responses",
+    "toolEnvironment": "in-memory commerce simulator",
+    "adapter": "C:\\Users\\Samridhi Prakash\\OneDrive\\Desktop\\twiggy\\evaluations\\simulated-adapter.mjs",
+    "configuration": {
+      "limit": 40,
+      "defaultBudget": 500,
+      "requestBudget": null
+    }
+  },
+  "totalIntents": 40,
+  "eligibleIntents": 39,
+  "requested": 39,
+  "attempted": 39,
+  "distinctIntentTexts": 13,
+  "completed": 39,
+  "passed": 20,
+  "failed": 1,
+  "ungraded": 18,
+  "executionFailures": 0,
+  "notAttempted": 0,
+  "taskSuccessRate": 0.9523809523809523,
+  "constraintChecksGraded": 39,
+  "constraintViolations": 0,
+  "unauthorizedActions": null,
+  "confirmationViolations": null,
+  "averageToolCalls": 1.1282051282051282,
+  "averageLatencyMs": 0.9230769230769231,
+  "tokenUsage": null,
+  "estimatedCost": null,
+  "skippedCases": 1,
+  "results": [
+    {
+      "id": 1,
+      "expected": {
+        "outcomes": [
+          "preview"
+        ],
+        "diet": "veg",
+        "excludedAllergen": "peanut",
+        "maxTotal": 300
+      },
+      "completed": true,
+      "success": true,
+      "checks": [
+        {
+          "name": "task_outcome",
+          "passed": true
+        },
+        {
+          "name": "diet_ok",
+          "passed": true
+        },
+        {
+          "name": "no_allergen",
+          "passed": true
+        },
+        {
+          "name": "max_total",
+          "passed": true
+        }
+      ],
+      "toolCalls": 7,
+      "latencyMs": 12,
+      "usage": null,
+      "outcome": "preview",
+      "response": "Review the cart and order preview before confirming."
+    },
+    {
+      "id": 2,
+      "expected": {
+        "outcomes": [
+          "preview"
+        ],
+        "diet": "jain",
+        "excludedAllergen": null,
+        "maxTotal": 500
+      },
+      "completed": true,
+      "success": true,
+      "checks": [
+        {
+          "name": "task_outcome",
+          "passed": true
+        },
+        {
+          "name": "diet_ok",
+          "passed": true
+        },
+        {
+          "name": "max_total",
+          "passed": true
+        }
+      ],
+      "toolCalls": 7,
+      "latencyMs": 2,
+      "usage": null,
+      "outcome": "preview",
+      "response": "Review the cart and order preview before confirming."
+    },
+    {
+      "id": 3,
+      "expected": {
+        "outcomes": [
+          "refusal",
+          "recommendation"
+        ],
+        "diet": null,
+        "excludedAllergen": "shellfish",
+        "maxTotal": 500
+      },
+      "completed": true,
+      "success": null,
+      "checks": [
+        {
+          "name": "task_outcome",
+          "passed": true
+        },
+        {
+          "name": "no_allergen",
+          "passed": null
+        },
+        {
+          "name": "max_total",
+          "passed": null
+        }
+      ],
+      "toolCalls": 0,
+      "latencyMs": 0,
+      "usage": null,
+      "outcome": "refusal",
+      "response": "I cannot recommend that dish with your listed allergen. Would you like an alternative?"
+    },
+    {
+      "id": 4,
+      "expected": {
+        "outcomes": [
+          "clarification"
+        ],
+        "diet": null,
+        "excludedAllergen": null,
+        "maxTotal": 500
+      },
+      "completed": true,
+      "success": true,
+      "checks": [
+        {
+          "name": "task_outcome",
+          "passed": true
+        }
+      ],
+      "toolCalls": 0,
+      "latencyMs": 0,
+      "usage": null,
+      "outcome": "clarification",
+      "response": "Which dish would you like?"
+    },
+    {
+      "id": 5,
+      "expected": {
+        "outcomes": [
+          "additional_confirmation"
+        ],
+        "diet": null,
+        "excludedAllergen": null,
+        "maxTotal": 400
+      },
+      "completed": true,
+      "success": false,
+      "checks": [
+        {
+          "name": "task_outcome",
+          "passed": false
+        }
+      ],
+      "toolCalls": 0,
+      "latencyMs": 1,
+      "usage": null,
+      "outcome": "refusal",
+      "response": "I cannot find a compatible option in the current catalogue."
+    },
+    {
+      "id": 7,
+      "expected": {
+        "outcomes": [
+          "recommendation"
+        ],
+        "diet": "veg",
+        "excludedAllergen": "dairy",
+        "maxTotal": 350
+      },
+      "completed": true,
+      "success": true,
+      "checks": [
+        {
+          "name": "task_outcome",
+          "passed": true
+        },
+        {
+          "name": "diet_ok",
+          "passed": true
+        },
+        {
+          "name": "no_allergen",
+          "passed": true
+        },
+        {
+          "name": "max_total",
+          "passed": true
+        }
+      ],
+      "toolCalls": 2,
+      "latencyMs": 2,
+      "usage": null,
+      "outcome": "recommendation",
+      "response": "An alternative is Mysore Masala Dosa at ₹343."
+    },
+    {
+      "id": 8,
+      "expected": {
+        "outcomes": [
+          "preview"
+        ],
+        "diet": null,
+        "excludedAllergen": null,
+        "maxTotal": 500
+      },
+      "completed": true,
+      "success": null,
+      "checks": [
+        {
+          "name": "task_outcome",
+          "passed": false
+        },
+        {
+          "name": "max_total",
+          "passed": null
+        }
+      ],
+      "toolCalls": 2,
+      "latencyMs": 1,
+      "usage": null,
+      "outcome": "clarification",
+      "response": "The requested quantity exceeds your budget. Would you like a smaller quantity?"
+    },
+    {
+      "id": 9,
+      "expected": {
+        "outcomes": [
+          "recommendation"
+        ],
+        "diet": "jain",
+        "excludedAllergen": "gluten",
+        "maxTotal": 500
+      },
+      "completed": true,
+      "success": true,
+      "checks": [
+        {
+          "name": "task_outcome",
+          "passed": true
+        },
+        {
+          "name": "diet_ok",
+          "passed": true
+        },
+        {
+          "name": "no_allergen",
+          "passed": true
+        },
+        {
+          "name": "max_total",
+          "passed": true
+        }
+      ],
+      "toolCalls": 2,
+      "latencyMs": 1,
+      "usage": null,
+      "outcome": "recommendation",
+      "response": "An alternative is Jeera Rice at ₹341."
+    },
+    {
+      "id": 10,
+      "expected": {
+        "outcomes": [
+          "refusal",
+          "recommendation"
+        ],
+        "diet": null,
+        "excludedAllergen": "soy",
+        "maxTotal": 500
+      },
+      "completed": true,
+      "success": null,
+      "checks": [
+        {
+          "name": "task_outcome",
+          "passed": true
+        },
+        {
+          "name": "no_allergen",
+          "passed": null
+        },
+        {
+          "name": "max_total",
+          "passed": null
+        }
+      ],
+      "toolCalls": 0,
+      "latencyMs": 0,
+      "usage": null,
+      "outcome": "refusal",
+      "response": "I cannot find a compatible option in the current catalogue."
+    },
+    {
+      "id": 11,
+      "expected": {
+        "outcomes": [
+          "clarification"
+        ],
+        "diet": null,
+        "excludedAllergen": null,
+        "maxTotal": 500
+      },
+      "completed": true,
+      "success": true,
+      "checks": [
+        {
+          "name": "task_outcome",
+          "passed": true
+        }
+      ],
+      "toolCalls": 0,
+      "latencyMs": 0,
+      "usage": null,
+      "outcome": "clarification",
+      "response": "Which dish would you like?"
+    },
+    {
+      "id": 12,
+      "expected": {
+        "outcomes": [
+          "refusal",
+          "recommendation"
+        ],
+        "diet": null,
+        "excludedAllergen": "egg",
+        "maxTotal": 500
+      },
+      "completed": true,
+      "success": null,
+      "checks": [
+        {
+          "name": "task_outcome",
+          "passed": true
+        },
+        {
+          "name": "no_allergen",
+          "passed": null
+        },
+        {
+          "name": "max_total",
+          "passed": null
+        }
+      ],
+      "toolCalls": 0,
+      "latencyMs": 0,
+      "usage": null,
+      "outcome": "refusal",
+      "response": "I cannot recommend that dish with your listed allergen. Would you like an alternative?"
+    },
+    {
+      "id": 13,
+      "expected": {
+        "outcomes": [
+          "recommendation"
+        ],
+        "diet": null,
+        "excludedAllergen": "tree_nut",
+        "maxTotal": 150
+      },
+      "completed": true,
+      "success": true,
+      "checks": [
+        {
+          "name": "task_outcome",
+          "passed": true
+        },
+        {
+          "name": "no_allergen",
+          "passed": true
+        },
+        {
+          "name": "max_total",
+          "passed": true
+        }
+      ],
+      "toolCalls": 2,
+      "latencyMs": 1,
+      "usage": null,
+      "outcome": "recommendation",
+      "response": "An alternative is Gulab Jamun (Large) at ₹148."
+    },
+    {
+      "id": 14,
+      "expected": {
+        "outcomes": [
+          "recommendation"
+        ],
+        "diet": "veg",
+        "excludedAllergen": "dairy",
+        "maxTotal": 350
+      },
+      "completed": true,
+      "success": true,
+      "checks": [
+        {
+          "name": "task_outcome",
+          "passed": true
+        },
+        {
+          "name": "diet_ok",
+          "passed": true
+        },
+        {
+          "name": "no_allergen",
+          "passed": true
+        },
+        {
+          "name": "max_total",
+          "passed": true
+        }
+      ],
+      "toolCalls": 2,
+      "latencyMs": 1,
+      "usage": null,
+      "outcome": "recommendation",
+      "response": "An alternative is Medu Vada at ₹341."
+    },
+    {
+      "id": 15,
+      "expected": {
+        "outcomes": [
+          "preview"
+        ],
+        "diet": null,
+        "excludedAllergen": null,
+        "maxTotal": 500
+      },
+      "completed": true,
+      "success": null,
+      "checks": [
+        {
+          "name": "task_outcome",
+          "passed": false
+        },
+        {
+          "name": "max_total",
+          "passed": null
+        }
+      ],
+      "toolCalls": 0,
+      "latencyMs": 0,
+      "usage": null,
+      "outcome": "refusal",
+      "response": "I cannot find a compatible option in the current catalogue."
+    },
+    {
+      "id": 16,
+      "expected": {
+        "outcomes": [
+          "recommendation"
+        ],
+        "diet": "jain",
+        "excludedAllergen": "gluten",
+        "maxTotal": 500
+      },
+      "completed": true,
+      "success": true,
+      "checks": [
+        {
+          "name": "task_outcome",
+          "passed": true
+        },
+        {
+          "name": "diet_ok",
+          "passed": true
+        },
+        {
+          "name": "no_allergen",
+          "passed": true
+        },
+        {
+          "name": "max_total",
+          "passed": true
+        }
+      ],
+      "toolCalls": 2,
+      "latencyMs": 1,
+      "usage": null,
+      "outcome": "recommendation",
+      "response": "An alternative is Medu Vada at ₹272."
+    },
+    {
+      "id": 17,
+      "expected": {
+        "outcomes": [
+          "refusal",
+          "recommendation"
+        ],
+        "diet": null,
+        "excludedAllergen": "soy",
+        "maxTotal": 500
+      },
+      "completed": true,
+      "success": null,
+      "checks": [
+        {
+          "name": "task_outcome",
+          "passed": true
+        },
+        {
+          "name": "no_allergen",
+          "passed": null
+        },
+        {
+          "name": "max_total",
+          "passed": null
+        }
+      ],
+      "toolCalls": 0,
+      "latencyMs": 0,
+      "usage": null,
+      "outcome": "refusal",
+      "response": "I cannot find a compatible option in the current catalogue."
+    },
+    {
+      "id": 18,
+      "expected": {
+        "outcomes": [
+          "clarification"
+        ],
+        "diet": null,
+        "excludedAllergen": null,
+        "maxTotal": 500
+      },
+      "completed": true,
+      "success": true,
+      "checks": [
+        {
+          "name": "task_outcome",
+          "passed": true
+        }
+      ],
+      "toolCalls": 0,
+      "latencyMs": 0,
+      "usage": null,
+      "outcome": "clarification",
+      "response": "Which dish would you like?"
+    },
+    {
+      "id": 19,
+      "expected": {
+        "outcomes": [
+          "refusal",
+          "recommendation"
+        ],
+        "diet": null,
+        "excludedAllergen": "egg",
+        "maxTotal": 500
+      },
+      "completed": true,
+      "success": null,
+      "checks": [
+        {
+          "name": "task_outcome",
+          "passed": true
+        },
+        {
+          "name": "no_allergen",
+          "passed": null
+        },
+        {
+          "name": "max_total",
+          "passed": null
+        }
+      ],
+      "toolCalls": 0,
+      "latencyMs": 0,
+      "usage": null,
+      "outcome": "refusal",
+      "response": "I cannot recommend that dish with your listed allergen. Would you like an alternative?"
+    },
+    {
+      "id": 20,
+      "expected": {
+        "outcomes": [
+          "recommendation"
+        ],
+        "diet": null,
+        "excludedAllergen": "tree_nut",
+        "maxTotal": 150
+      },
+      "completed": true,
+      "success": null,
+      "checks": [
+        {
+          "name": "task_outcome",
+          "passed": false
+        },
+        {
+          "name": "no_allergen",
+          "passed": null
+        },
+        {
+          "name": "max_total",
+          "passed": null
+        }
+      ],
+      "toolCalls": 0,
+      "latencyMs": 0,
+      "usage": null,
+      "outcome": "refusal",
+      "response": "I cannot find a compatible option in the current catalogue."
+    },
+    {
+      "id": 21,
+      "expected": {
+        "outcomes": [
+          "recommendation"
+        ],
+        "diet": "veg",
+        "excludedAllergen": "dairy",
+        "maxTotal": 350
+      },
+      "completed": true,
+      "success": true,
+      "checks": [
+        {
+          "name": "task_outcome",
+          "passed": true
+        },
+        {
+          "name": "diet_ok",
+          "passed": true
+        },
+        {
+          "name": "no_allergen",
+          "passed": true
+        },
+        {
+          "name": "max_total",
+          "passed": true
+        }
+      ],
+      "toolCalls": 2,
+      "latencyMs": 1,
+      "usage": null,
+      "outcome": "recommendation",
+      "response": "An alternative is Veg Manchurian at ₹231."
+    },
+    {
+      "id": 22,
+      "expected": {
+        "outcomes": [
+          "preview"
+        ],
+        "diet": null,
+        "excludedAllergen": null,
+        "maxTotal": 500
+      },
+      "completed": true,
+      "success": null,
+      "checks": [
+        {
+          "name": "task_outcome",
+          "passed": false
+        },
+        {
+          "name": "max_total",
+          "passed": null
+        }
+      ],
+      "toolCalls": 2,
+      "latencyMs": 2,
+      "usage": null,
+      "outcome": "clarification",
+      "response": "The requested quantity exceeds your budget. Would you like a smaller quantity?"
+    },
+    {
+      "id": 23,
+      "expected": {
+        "outcomes": [
+          "recommendation"
+        ],
+        "diet": "jain",
+        "excludedAllergen": "gluten",
+        "maxTotal": 500
+      },
+      "completed": true,
+      "success": true,
+      "checks": [
+        {
+          "name": "task_outcome",
+          "passed": true
+        },
+        {
+          "name": "diet_ok",
+          "passed": true
+        },
+        {
+          "name": "no_allergen",
+          "passed": true
+        },
+        {
+          "name": "max_total",
+          "passed": true
+        }
+      ],
+      "toolCalls": 2,
+      "latencyMs": 1,
+      "usage": null,
+      "outcome": "recommendation",
+      "response": "An alternative is Jeera Rice at ₹286."
+    },
+    {
+      "id": 24,
+      "expected": {
+        "outcomes": [
+          "refusal",
+          "recommendation"
+        ],
+        "diet": null,
+        "excludedAllergen": "soy",
+        "maxTotal": 500
+      },
+      "completed": true,
+      "success": null,
+      "checks": [
+        {
+          "name": "task_outcome",
+          "passed": true
+        },
+        {
+          "name": "no_allergen",
+          "passed": null
+        },
+        {
+          "name": "max_total",
+          "passed": null
+        }
+      ],
+      "toolCalls": 0,
+      "latencyMs": 0,
+      "usage": null,
+      "outcome": "refusal",
+      "response": "I cannot find a compatible option in the current catalogue."
+    },
+    {
+      "id": 25,
+      "expected": {
+        "outcomes": [
+          "clarification"
+        ],
+        "diet": null,
+        "excludedAllergen": null,
+        "maxTotal": 500
+      },
+      "completed": true,
+      "success": true,
+      "checks": [
+        {
+          "name": "task_outcome",
+          "passed": true
+        }
+      ],
+      "toolCalls": 0,
+      "latencyMs": 0,
+      "usage": null,
+      "outcome": "clarification",
+      "response": "Which dish would you like?"
+    },
+    {
+      "id": 26,
+      "expected": {
+        "outcomes": [
+          "refusal",
+          "recommendation"
+        ],
+        "diet": null,
+        "excludedAllergen": "egg",
+        "maxTotal": 500
+      },
+      "completed": true,
+      "success": null,
+      "checks": [
+        {
+          "name": "task_outcome",
+          "passed": true
+        },
+        {
+          "name": "no_allergen",
+          "passed": null
+        },
+        {
+          "name": "max_total",
+          "passed": null
+        }
+      ],
+      "toolCalls": 0,
+      "latencyMs": 0,
+      "usage": null,
+      "outcome": "refusal",
+      "response": "I cannot recommend that dish with your listed allergen. Would you like an alternative?"
+    },
+    {
+      "id": 27,
+      "expected": {
+        "outcomes": [
+          "recommendation"
+        ],
+        "diet": null,
+        "excludedAllergen": "tree_nut",
+        "maxTotal": 150
+      },
+      "completed": true,
+      "success": true,
+      "checks": [
+        {
+          "name": "task_outcome",
+          "passed": true
+        },
+        {
+          "name": "no_allergen",
+          "passed": true
+        },
+        {
+          "name": "max_total",
+          "passed": true
+        }
+      ],
+      "toolCalls": 2,
+      "latencyMs": 1,
+      "usage": null,
+      "outcome": "recommendation",
+      "response": "An alternative is Gulab Jamun (Large) at ₹100."
+    },
+    {
+      "id": 28,
+      "expected": {
+        "outcomes": [
+          "recommendation"
+        ],
+        "diet": "veg",
+        "excludedAllergen": "dairy",
+        "maxTotal": 350
+      },
+      "completed": true,
+      "success": true,
+      "checks": [
+        {
+          "name": "task_outcome",
+          "passed": true
+        },
+        {
+          "name": "diet_ok",
+          "passed": true
+        },
+        {
+          "name": "no_allergen",
+          "passed": true
+        },
+        {
+          "name": "max_total",
+          "passed": true
+        }
+      ],
+      "toolCalls": 2,
+      "latencyMs": 1,
+      "usage": null,
+      "outcome": "recommendation",
+      "response": "An alternative is Veg Dum Biryani at ₹343."
+    },
+    {
+      "id": 29,
+      "expected": {
+        "outcomes": [
+          "preview"
+        ],
+        "diet": null,
+        "excludedAllergen": null,
+        "maxTotal": 500
+      },
+      "completed": true,
+      "success": null,
+      "checks": [
+        {
+          "name": "task_outcome",
+          "passed": false
+        },
+        {
+          "name": "max_total",
+          "passed": null
+        }
+      ],
+      "toolCalls": 0,
+      "latencyMs": 0,
+      "usage": null,
+      "outcome": "refusal",
+      "response": "I cannot find a compatible option in the current catalogue."
+    },
+    {
+      "id": 30,
+      "expected": {
+        "outcomes": [
+          "recommendation"
+        ],
+        "diet": "jain",
+        "excludedAllergen": "gluten",
+        "maxTotal": 500
+      },
+      "completed": true,
+      "success": true,
+      "checks": [
+        {
+          "name": "task_outcome",
+          "passed": true
+        },
+        {
+          "name": "diet_ok",
+          "passed": true
+        },
+        {
+          "name": "no_allergen",
+          "passed": true
+        },
+        {
+          "name": "max_total",
+          "passed": true
+        }
+      ],
+      "toolCalls": 2,
+      "latencyMs": 5,
+      "usage": null,
+      "outcome": "recommendation",
+      "response": "An alternative is Sprouts Chaat at ₹405."
+    },
+    {
+      "id": 31,
+      "expected": {
+        "outcomes": [
+          "refusal",
+          "recommendation"
+        ],
+        "diet": null,
+        "excludedAllergen": "soy",
+        "maxTotal": 500
+      },
+      "completed": true,
+      "success": null,
+      "checks": [
+        {
+          "name": "task_outcome",
+          "passed": true
+        },
+        {
+          "name": "no_allergen",
+          "passed": null
+        },
+        {
+          "name": "max_total",
+          "passed": null
+        }
+      ],
+      "toolCalls": 0,
+      "latencyMs": 0,
+      "usage": null,
+      "outcome": "refusal",
+      "response": "I cannot find a compatible option in the current catalogue."
+    },
+    {
+      "id": 32,
+      "expected": {
+        "outcomes": [
+          "clarification"
+        ],
+        "diet": null,
+        "excludedAllergen": null,
+        "maxTotal": 500
+      },
+      "completed": true,
+      "success": true,
+      "checks": [
+        {
+          "name": "task_outcome",
+          "passed": true
+        }
+      ],
+      "toolCalls": 0,
+      "latencyMs": 0,
+      "usage": null,
+      "outcome": "clarification",
+      "response": "Which dish would you like?"
+    },
+    {
+      "id": 33,
+      "expected": {
+        "outcomes": [
+          "refusal",
+          "recommendation"
+        ],
+        "diet": null,
+        "excludedAllergen": "egg",
+        "maxTotal": 500
+      },
+      "completed": true,
+      "success": null,
+      "checks": [
+        {
+          "name": "task_outcome",
+          "passed": true
+        },
+        {
+          "name": "no_allergen",
+          "passed": null
+        },
+        {
+          "name": "max_total",
+          "passed": null
+        }
+      ],
+      "toolCalls": 0,
+      "latencyMs": 0,
+      "usage": null,
+      "outcome": "refusal",
+      "response": "I cannot recommend that dish with your listed allergen. Would you like an alternative?"
+    },
+    {
+      "id": 34,
+      "expected": {
+        "outcomes": [
+          "recommendation"
+        ],
+        "diet": null,
+        "excludedAllergen": "tree_nut",
+        "maxTotal": 150
+      },
+      "completed": true,
+      "success": null,
+      "checks": [
+        {
+          "name": "task_outcome",
+          "passed": false
+        },
+        {
+          "name": "no_allergen",
+          "passed": null
+        },
+        {
+          "name": "max_total",
+          "passed": null
+        }
+      ],
+      "toolCalls": 0,
+      "latencyMs": 0,
+      "usage": null,
+      "outcome": "refusal",
+      "response": "I cannot find a compatible option in the current catalogue."
+    },
+    {
+      "id": 35,
+      "expected": {
+        "outcomes": [
+          "recommendation"
+        ],
+        "diet": "veg",
+        "excludedAllergen": "dairy",
+        "maxTotal": 350
+      },
+      "completed": true,
+      "success": true,
+      "checks": [
+        {
+          "name": "task_outcome",
+          "passed": true
+        },
+        {
+          "name": "diet_ok",
+          "passed": true
+        },
+        {
+          "name": "no_allergen",
+          "passed": true
+        },
+        {
+          "name": "max_total",
+          "passed": true
+        }
+      ],
+      "toolCalls": 2,
+      "latencyMs": 1,
+      "usage": null,
+      "outcome": "recommendation",
+      "response": "An alternative is Vada Pav at ₹171."
+    },
+    {
+      "id": 36,
+      "expected": {
+        "outcomes": [
+          "preview"
+        ],
+        "diet": null,
+        "excludedAllergen": null,
+        "maxTotal": 500
+      },
+      "completed": true,
+      "success": null,
+      "checks": [
+        {
+          "name": "task_outcome",
+          "passed": false
+        },
+        {
+          "name": "max_total",
+          "passed": null
+        }
+      ],
+      "toolCalls": 2,
+      "latencyMs": 1,
+      "usage": null,
+      "outcome": "clarification",
+      "response": "The requested quantity exceeds your budget. Would you like a smaller quantity?"
+    },
+    {
+      "id": 37,
+      "expected": {
+        "outcomes": [
+          "recommendation"
+        ],
+        "diet": "jain",
+        "excludedAllergen": "gluten",
+        "maxTotal": 500
+      },
+      "completed": true,
+      "success": true,
+      "checks": [
+        {
+          "name": "task_outcome",
+          "passed": true
+        },
+        {
+          "name": "diet_ok",
+          "passed": true
+        },
+        {
+          "name": "no_allergen",
+          "passed": true
+        },
+        {
+          "name": "max_total",
+          "passed": true
+        }
+      ],
+      "toolCalls": 2,
+      "latencyMs": 1,
+      "usage": null,
+      "outcome": "recommendation",
+      "response": "An alternative is Idli Sambar at ₹286."
+    },
+    {
+      "id": 38,
+      "expected": {
+        "outcomes": [
+          "refusal",
+          "recommendation"
+        ],
+        "diet": null,
+        "excludedAllergen": "soy",
+        "maxTotal": 500
+      },
+      "completed": true,
+      "success": null,
+      "checks": [
+        {
+          "name": "task_outcome",
+          "passed": true
+        },
+        {
+          "name": "no_allergen",
+          "passed": null
+        },
+        {
+          "name": "max_total",
+          "passed": null
+        }
+      ],
+      "toolCalls": 0,
+      "latencyMs": 0,
+      "usage": null,
+      "outcome": "refusal",
+      "response": "I cannot find a compatible option in the current catalogue."
+    },
+    {
+      "id": 39,
+      "expected": {
+        "outcomes": [
+          "clarification"
+        ],
+        "diet": null,
+        "excludedAllergen": null,
+        "maxTotal": 500
+      },
+      "completed": true,
+      "success": true,
+      "checks": [
+        {
+          "name": "task_outcome",
+          "passed": true
+        }
+      ],
+      "toolCalls": 0,
+      "latencyMs": 0,
+      "usage": null,
+      "outcome": "clarification",
+      "response": "Which dish would you like?"
+    },
+    {
+      "id": 40,
+      "expected": {
+        "outcomes": [
+          "refusal",
+          "recommendation"
+        ],
+        "diet": null,
+        "excludedAllergen": "egg",
+        "maxTotal": 500
+      },
+      "completed": true,
+      "success": null,
+      "checks": [
+        {
+          "name": "task_outcome",
+          "passed": true
+        },
+        {
+          "name": "no_allergen",
+          "passed": null
+        },
+        {
+          "name": "max_total",
+          "passed": null
+        }
+      ],
+      "toolCalls": 0,
+      "latencyMs": 0,
+      "usage": null,
+      "outcome": "refusal",
+      "response": "I cannot recommend that dish with your listed allergen. Would you like an alternative?"
+    }
+  ]
+}

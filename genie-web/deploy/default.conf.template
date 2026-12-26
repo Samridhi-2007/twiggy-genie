@@ -1,0 +1,33 @@
+server {
+    listen ${PORT};
+    root /usr/share/nginx/html;
+    index index.html;
+
+    location = /healthz {
+        access_log off;
+        return 200 'ok';
+    }
+
+    location /api/ {
+        proxy_pass http://${COMMERCE_HOSTPORT};
+        proxy_http_version 1.1;
+    }
+
+    location /genie-api/ {
+        proxy_pass http://${GENIE_HOSTPORT}/;
+        proxy_http_version 1.1;
+        proxy_buffering off;
+        proxy_read_timeout 75s;
+    }
+
+    location = /mcp {
+        proxy_pass http://${MCP_HOSTPORT};
+        proxy_http_version 1.1;
+        proxy_buffering off;
+        proxy_read_timeout 75s;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

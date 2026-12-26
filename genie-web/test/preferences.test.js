@@ -19,6 +19,13 @@ test('invalid saved values fall back to supported preferences', () => {
     { ...defaultPreferences, allergens: ['soy'] })
 })
 
+test('Jain and eggetarian preferences retain allergens and budget', () => {
+  for (const diet of ['Jain', 'Eggetarian']) {
+    const preferences = { city: 'Mumbai', diet, budget: 850, allergens: ['peanut', 'dairy'] }
+    assert.deepEqual(normalizePreferences(preferences), preferences)
+  }
+})
+
 test('unavailable or corrupted storage does not prevent startup', () => {
   globalThis.window = { localStorage: { getItem: () => '{bad', setItem: () => { throw new Error('Unavailable') } } }
   assert.deepEqual(readPreferences(), defaultPreferences)

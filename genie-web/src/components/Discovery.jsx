@@ -1,5 +1,7 @@
 import { ArrowRight, MapPin, Search, Star, UtensilsCrossed } from 'lucide-react'
+import { useState } from 'react'
 import { cities, cuisineTiles, foodImage } from '../utils/food'
+import { money } from '../services/api'
 import { Loading, Notice } from './Shared'
 
 export function CuisineBrowse({ select, explore }) {
@@ -25,12 +27,60 @@ export function RestaurantCard({ restaurant: r, open }) {
     </div>
     <div className="restaurant-info"><div className="card-title"><h3>{r.name}</h3>{r.rating != null && <span className="rating"><Star size={14} fill="currentColor"/> {r.rating}</span>}</div>
       <p>{r.cuisine || 'Cuisine'} · <MapPin size={14}/> {r.city}</p>
+      {r.lowestPrice != null && <p>Dishes from {money(r.lowestPrice)}</p>}
+      {r.estimatedDeliveryMinutes != null && <p>Fastest matching dish: {r.estimatedDeliveryMinutes} min</p>}
       <span className="card-link">View menu <ArrowRight size={15}/></span>
     </div>
   </button>
 }
 
-export function Discovery({ city, setCity, search, setSearch, cuisine, setCuisine, veg, setVeg, cuisines, restaurants, loading, error, open, retry, openProfile }) {
+function DeliveryFilters({ advancedSearch, setAdvancedSearch }) {
+  const [form, setForm] = useState(() => Object.fromEntries(
+    ['maxPrice', 'minRating', 'maxEtaMinutes', 'latitude', 'longitude'].map(key => [key, String(advancedSearch?.[key] ?? '')])
+  ))
+  const [error, setError] = useState('')
+  const field = (key, title, min, max, step = 'any') => <label>{title}
+    <input type="number" min={min} max={max} step={step} value={form[key]}
+      onChange={event => setForm(prev => ({ ...prev, [key]: event.target.value }))}/>
+  </label>
+  function submit(event) {
+    event.preventDefault()
+    const values = Object.fromEntries(Object.entries(form).filter(([, value]) => value !== '').map(([key, value]) => [key, Number(value)]))
+    if ((values.latitude == null) !== (values.longitude == null) || (values.maxEtaMinutes != null && values.latitude == null)) {
+      setError('Enter both coordinates to estimate delivery time.')
+      return
+    }
+    setError('')
+    setAdvancedSearch(Object.keys(values).length ? values : null)
+  }
+  function locate() {
+    if (!navigator.geolocation) { setError('Location is unavailable in this browser.'); return }
+    navigator.geolocation.getCurrentPosition(position => {
+      setForm(prev => ({ ...prev, latitude: String(position.coords.latitude), longitude: String(position.coords.longitude) }))
+      setError('')
+    }, () => setError('Location unavailable. Enter coordinates manually.'))
+  }
+  return <details className="delivery-filters">
+    <summary>Price, rating and delivery time</summary>
+    <form onSubmit={submit}>
+      {field('maxPrice', 'Max dish price (₹)', 0.01)}
+      {field('minRating', 'Minimum rating', 0, 5)}
+      {field('maxEtaMinutes', 'Max delivery minutes', 1, undefined, '1')}
+      {field('latitude', 'Your latitude', -90, 90)}
+      {field('longitude', 'Your longitude', -180, 180)}
+      <button className="outline-button" type="button" onClick={locate}>Use my location</button>
+      <button className="primary" type="submit">Apply filters</button>
+      <button className="text-button" type="button" onClick={() => {
+        setForm({ maxPrice: '', minRating: '', maxEtaMinutes: '', latitude: '', longitude: '' })
+        setError(''); setAdvancedSearch(null)
+      }}>Clear filters</button>
+    </form>
+    <p>Delivery estimates use straight line distance and preparation time.</p>
+    {error && <Notice>{error}</Notice>}
+  </details>
+}
+
+export function Discovery({ city, setCity, search, setSearch, cuisine, setCuisine, veg, setVeg, cuisines, restaurants, loading, error, open, retry, openProfile, advancedSearch, setAdvancedSearch }) {
   return <section className="section discovery-section">
     <div className="section-heading"><div><div className="kicker">RESTAURANT DISCOVERY</div><h2>Find your next meal</h2><p>Explore menus from restaurants in your city.</p></div></div>
     <div className="filters">
@@ -39,6 +89,7 @@ export function Discovery({ city, setCity, search, setSearch, cuisine, setCuisin
       <label className="select-field"><UtensilsCrossed size={17}/><select value={cuisine} onChange={e => setCuisine(e.target.value)} aria-label="Cuisine"><option value="">All cuisines</option>{cuisines.map(c => <option key={c}>{c}</option>)}</select></label>
       <label className="check-field"><input type="checkbox" checked={veg} onChange={e => setVeg(e.target.checked)}/> Vegetarian options</label>
     </div>
+    <DeliveryFilters advancedSearch={advancedSearch} setAdvancedSearch={setAdvancedSearch}/>
     {loading ? <Loading text="Finding restaurants…"/> : error ? <Notice action="Try again" onAction={retry}>{error} <button className="inline-link" onClick={openProfile}>Profile</button></Notice>
       : !restaurants.length ? <div className="state-box">No restaurants match these filters. Try another city or cuisine.</div>
       : <div className="restaurant-grid">{restaurants.map(r => <RestaurantCard key={r.id} restaurant={r} open={open}/>)}</div>}

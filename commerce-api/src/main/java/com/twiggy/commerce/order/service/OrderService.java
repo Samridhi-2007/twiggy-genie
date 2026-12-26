@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.twiggy.commerce.cart.entity.CartItem;
+import com.twiggy.commerce.cart.service.CartFoodRules;
 import com.twiggy.commerce.cart.repository.CartItemRepository;
 import com.twiggy.commerce.order.dto.OrderPreviewResponse;
 import com.twiggy.commerce.order.dto.OrderTrackingResponse;
@@ -29,21 +30,29 @@ public class OrderService {
     private final OrderRepository orderRepository;
     private final OrderItemRepository orderItemRepository;
     private final OrderConfirmationRepository confirmationRepository;
+    private final CartFoodRules cartFoodRules;
 
     public OrderService(
             CartItemRepository cartItemRepository,
             OrderRepository orderRepository,
             OrderItemRepository orderItemRepository,
-            OrderConfirmationRepository confirmationRepository) {
+            OrderConfirmationRepository confirmationRepository,
+            CartFoodRules cartFoodRules) {
 
         this.cartItemRepository = cartItemRepository;
         this.orderRepository = orderRepository;
         this.orderItemRepository = orderItemRepository;
         this.confirmationRepository = confirmationRepository;
+        this.cartFoodRules = cartFoodRules;
     }
 
     @Transactional
     public OrderPreviewResponse previewOrder(String userId) {
+        return previewOrder(userId, null);
+    }
+
+    @Transactional
+    public OrderPreviewResponse previewOrder(String userId, BigDecimal budget) {
 
         List<CartItem> cartItems =
                 cartItemRepository.findByUserId(userId);
@@ -53,10 +62,7 @@ public class OrderService {
                     HttpStatus.BAD_REQUEST, "Cart is empty");
         }
 
-        BigDecimal total = cartItems.stream()
-                .map(item -> item.getUnitPrice()
-                        .multiply(BigDecimal.valueOf(item.getQuantity())))
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal total = cartFoodRules.validate(userId, cartItems, budget);
 
         OrderConfirmation confirmation = new OrderConfirmation();
 
@@ -66,6 +72,7 @@ public class OrderService {
         confirmation.setUserId(userId);
         confirmation.setCartSnapshot(CartSnapshot.create(cartItems));
         confirmation.setTotalAmount(total);
+        confirmation.setBudgetLimit(budget);
         confirmation.setExpiresAt(LocalDateTime.now().plusMinutes(5));
         confirmation.setUsed(false);
         confirmation.setCreatedAt(LocalDateTime.now());
@@ -108,6 +115,8 @@ public Order placeOrder(String userId, String confirmationToken) {
         throw new ResponseStatusException(
                 HttpStatus.BAD_REQUEST, "Cart is empty");
     }
+
+    cartFoodRules.validate(userId, cartItems, confirmation.getBudgetLimit());
 
     String currentSnapshot = CartSnapshot.create(cartItems);
 

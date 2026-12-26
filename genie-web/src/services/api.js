@@ -1,4 +1,4 @@
-const base = (import.meta.env.VITE_COMMERCE_API_URL || "/api").replace(
+const base = (import.meta.env?.VITE_COMMERCE_API_URL || "/api").replace(
   /\/$/,
   "",
 );
@@ -25,10 +25,13 @@ export async function request(
     data = null;
   }
   if (!response.ok) {
-    const message = data?.detail || data?.message || data?.reason;
+    const message = data?.detail || data?.message || data?.reason || data?.error;
+    const details = Array.isArray(data?.details)
+      ? data.details.filter((item) => typeof item === "string")
+      : [];
     throw new Error(
       typeof message === "string"
-        ? message
+        ? [message, ...details].join(" ")
         : `Request failed (${response.status}).`,
     );
   }
@@ -44,11 +47,22 @@ export async function request(
 }
 
 export const commerce = {
+  register: (credentials, signal) =>
+    request("/auth/register", { method: "POST", body: credentials, signal }),
+  login: (credentials, signal) =>
+    request("/auth/login", { method: "POST", body: credentials, signal }),
   restaurants: (city, token, signal) =>
     request(`/restaurants${city ? `?city=${encodeURIComponent(city)}` : ""}`, {
       token,
       signal,
     }),
+  searchRestaurants: (filters, token, signal) => {
+    const query = new URLSearchParams();
+    for (const [key, value] of Object.entries(filters)) {
+      if (value !== undefined && value !== null && value !== "") query.set(key, String(value));
+    }
+    return request(`/restaurants/search?${query}`, { token, signal });
+  },
   menu: (id, token, signal) =>
     request(`/restaurants/${encodeURIComponent(id)}/menu`, { token, signal }),
   session: (preferences) =>

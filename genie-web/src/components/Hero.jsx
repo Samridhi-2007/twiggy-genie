@@ -10,9 +10,9 @@ export function Hero({ ask }) {
   }
   return <section className="hero-panel">
     <div className="hero-copy">
-      <div className="eyebrow"><Sparkles size={15}/> YOUR PERSONAL FOOD ASSISTANT</div>
+      <div className="eyebrow"><Sparkles size={15}/> WELCOME TO TWIGGY GENIE</div>
       <h1>Good food starts with a little <em>conversation.</em></h1>
-      <p>Tell Genie what you’re craving. Your budget, dietary preferences, allergies, and taste — all taken care of.</p>
+      <p>Discover restaurants, explore menus, and tell Genie what you’re craving. Your food preferences help guide the suggestions.</p>
       <form className="prompt-form" onSubmit={submit}>
         <Sparkles className="prompt-spark" size={20}/>
         <input value={input} onChange={e => setInput(e.target.value)} placeholder="Ask Genie about your cravings..." aria-label="Ask Genie about your cravings"/>

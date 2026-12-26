@@ -1,6 +1,8 @@
 
 package com.twiggy.commerce.order.controller;
 
+import java.math.BigDecimal;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -28,11 +30,12 @@ public class OrderController {
     }
 
     @PostMapping("/preview")
-    public OrderPreviewResponse previewOrder(Authentication authentication) {
+    public OrderPreviewResponse previewOrder(Authentication authentication,
+            @RequestParam(required = false) BigDecimal budget) {
 
         String userId = authentication.getName();
 
-        return orderService.previewOrder(userId);
+        return orderService.previewOrder(userId, budget);
     }
 
     @PostMapping

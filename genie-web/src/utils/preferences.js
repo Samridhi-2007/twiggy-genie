@@ -1,7 +1,7 @@
 import { allergens, cities } from './food.js'
 
 const key = 'twiggy-genie.preferences.v1'
-const diets = ['Any', 'Vegetarian', 'Non-vegetarian']
+export const diets = ['Any', 'Vegetarian', 'Jain', 'Eggetarian', 'Non-vegetarian']
 
 export const defaultPreferences = { city: 'Bengaluru', diet: 'Any', budget: 500, allergens: [] }
 

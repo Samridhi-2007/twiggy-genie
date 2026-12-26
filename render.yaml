@@ -1,0 +1,66 @@
+# Free web services only. Neon is provisioned separately.
+# Review the plan shown in Render before applying.
+services:
+  - type: web
+    name: twiggy-free-commerce
+    runtime: docker
+    rootDir: commerce-api
+    region: singapore
+    plan: free
+    autoDeployTrigger: off
+    healthCheckPath: /api/health
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: SERVER_PORT
+        value: "10000"
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: APP_JWT_SECRET
+        sync: false
+      - key: SPRING_FLYWAY_ENABLED
+        value: "true"
+      - key: SPRING_JPA_HIBERNATE_DDL_AUTO
+        value: validate
+      - key: SPRING_JPA_SHOW_SQL
+        value: "false"
+      - key: JAVA_TOOL_OPTIONS
+        value: "-XX:MaxRAMPercentage=60.0"
+
+  - type: web
+    name: twiggy-free-mcp
+    runtime: docker
+    rootDir: mcp-server
+    region: singapore
+    plan: free
+    autoDeployTrigger: off
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: COMMERCE_API_URL
+        sync: false
+
+  - type: web
+    name: twiggy-free-genie
+    runtime: docker
+    rootDir: gemini-agent
+    region: singapore
+    plan: free
+    autoDeployTrigger: off
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: HOST
+        value: "0.0.0.0"
+      - key: COMMERCE_API_URL
+        sync: false
+      - key: MCP_SERVER_URL
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash

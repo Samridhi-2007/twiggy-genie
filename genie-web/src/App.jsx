@@ -9,9 +9,10 @@ import { GenieChat } from "./components/GenieChat";
 import { Preferences } from "./components/Preferences";
 import { Modal, Notice } from "./components/Shared";
 import { commerce, money } from "./services/api";
-import { sendToGenie } from "./services/agentService";
+import { confirmGenie, sendToGenie } from "./services/agentService";
 import { cuisineTiles } from "./utils/food";
 import { readPreferences, writePreferences } from "./utils/preferences";
+import { Auth } from "./components/Auth";
 import "./App.css";
 
 const readRoute = () => window.location.hash.slice(1) || "home";
@@ -27,8 +28,12 @@ function App() {
   const [session, setSession] = useState(null);
   const [sessionLoading, setSessionLoading] = useState(true);
   const [sessionError, setSessionError] = useState("");
+  const [customer, setCustomer] = useState(null);
 
-  const token = session?.token;
+  // Prefer customer identity after login.
+  // Keep evaluation session for anonymous browsing.
+  const token = customer?.token || session?.token;
+  const isCustomer = Boolean(customer?.token);
 
   const [modal, setModal] = useState("");
   const [modalError, setModalError] = useState("");
@@ -41,6 +46,8 @@ function App() {
   const [search, setSearch] = useState("");
   const [cuisine, setCuisine] = useState("");
   const [veg, setVeg] = useState(false);
+  const [advancedSearch, setAdvancedSearch] = useState(null);
+  const advancedVegetarian = Boolean(advancedSearch && veg);
 
   const [restaurants, setRestaurants] = useState([]);
   const [vegIds, setVegIds] = useState(null);
@@ -66,6 +73,10 @@ function App() {
   const [messages, setMessages] = useState([]);
   const [chatBusy, setChatBusy] = useState(false);
   const [chatError, setChatError] = useState("");
+  const [chatProgress, setChatProgress] = useState("");
+  const conversationRef = useRef(null);
+  const chatLock = useRef(false);
+  if (!conversationRef.current) conversationRef.current = crypto.randomUUID();
 
   const [preview, setPreview] = useState(null);
   const [confirmation, setConfirmation] = useState(null);
@@ -201,7 +212,23 @@ function App() {
 
     async function load() {
       try {
-        const data = await commerce.restaurants(city, token, controller.signal);
+        const data = advancedSearch
+          ? (
+              await commerce.searchRestaurants(
+                {
+                  city,
+                  ...advancedSearch,
+                  vegetarian: advancedVegetarian || undefined,
+                },
+                token,
+                controller.signal,
+              )
+            ).map(({ restaurant, lowestPrice, estimatedDeliveryMinutes }) => ({
+              ...restaurant,
+              lowestPrice,
+              estimatedDeliveryMinutes,
+            }))
+          : await commerce.restaurants(city, token, controller.signal);
 
         if (!Array.isArray(data)) {
           throw new Error("Unexpected restaurant response.");
@@ -226,11 +253,19 @@ function App() {
     load();
 
     return () => controller.abort();
-  }, [city, token, refresh, sessionLoading, sessionError]);
+  }, [
+    city,
+    token,
+    refresh,
+    sessionLoading,
+    sessionError,
+    advancedSearch,
+    advancedVegetarian,
+  ]);
 
   // Vegetarian filter requires an authenticated session.
   useEffect(() => {
-    if (!token || !veg || !restaurants.length) return;
+    if (!token || !veg || advancedSearch || !restaurants.length) return;
 
     const controller = new AbortController();
 
@@ -259,7 +294,7 @@ function App() {
       });
 
     return () => controller.abort();
-  }, [veg, restaurants, token]);
+  }, [veg, restaurants, token, advancedSearch]);
 
   // Menu loading is also gated by authentication.
   useEffect(() => {
@@ -323,13 +358,16 @@ function App() {
   }, [route, token]);
 
   async function loadCart() {
-    if (!token) return;
+    if (!customer?.token) {
+      setCart([]);
+      return;
+    }
 
     setCartLoading(true);
     setCartError("");
 
     try {
-      const items = await commerce.cart(token);
+      const items = await commerce.cart(customer.token);
 
       if (!Array.isArray(items)) {
         throw new Error("Unexpected cart response.");
@@ -340,7 +378,7 @@ function App() {
       const ids = [...new Set(items.map((i) => i.restaurantId))];
 
       const menus = await Promise.all(
-        ids.map((id) => commerce.menu(id, token).catch(() => [])),
+        ids.map((id) => commerce.menu(id, customer.token).catch(() => [])),
       );
 
       setDishNames((prev) => ({
@@ -355,12 +393,15 @@ function App() {
   }
 
   useEffect(() => {
-    if (!token) return;
+    if (!customer?.token) {
+      setCart([]);
+      return;
+    }
 
     let active = true;
 
     commerce
-      .cart(token)
+      .cart(customer.token)
       .then((items) => {
         if (active && Array.isArray(items)) {
           setCart(items);
@@ -373,7 +414,7 @@ function App() {
     return () => {
       active = false;
     };
-  }, [token]);
+  }, [customer?.token]);
 
   async function runAction(action) {
     if (busyRef.current) return;
@@ -394,13 +435,42 @@ function App() {
     }
   }
 
-  function requireSession() {
-    if (token) return true;
+  function requireCustomer() {
+    if (customer?.token) return true;
 
-    showModal("profile");
-    setToast("Start a session to continue.");
+    showModal("auth");
+    setToast("Please sign in to continue.");
 
     return false;
+  }
+  function handleAuthenticated(result) {
+    setCustomer(result);
+
+    // Reset data from the previous identity.
+    setCart([]);
+    setOrders([]);
+    setPreview(null);
+    setConfirmation(null);
+    setSuccessOrder(null);
+
+    clearChat();
+    setModal("");
+    setToast(`Welcome, ${result.displayName || "back"}!`);
+  }
+
+  function logout() {
+    setCustomer(null);
+
+    // Clear customer-specific data.
+    setCart([]);
+    setOrders([]);
+    setPreview(null);
+    setConfirmation(null);
+    setSuccessOrder(null);
+
+    clearChat();
+    setModal("");
+    setToast("You have been signed out.");
   }
 
   function savePreferences(form) {
@@ -420,7 +490,7 @@ function App() {
   }
 
   function add(dishId, quantity) {
-    if (!requireSession()) return;
+    if (!requireCustomer()) return;
 
     runAction(async () => {
       await commerce.add(dishId, quantity, token);
@@ -435,6 +505,7 @@ function App() {
   }
 
   function askChange(id, quantity) {
+    if (!requireCustomer()) return;
     setConfirmation({
       title: quantity === 0 ? "Remove this item?" : "Update quantity?",
       detail:
@@ -482,6 +553,7 @@ function App() {
   }
 
   function askClear() {
+    if (!requireCustomer()) return;
     setConfirmation({
       title: "Clear your cart?",
       detail: "All items will be removed from your cart.",
@@ -504,6 +576,7 @@ function App() {
   }
 
   function startPreview() {
+    if (!requireCustomer()) return;
     runAction(async () => {
       const data = await commerce.preview(token);
 
@@ -517,6 +590,7 @@ function App() {
   }
 
   function placeOrder() {
+    if (!requireCustomer()) return;
     runAction(async () => {
       const order = await commerce.place(preview.confirmationToken, token);
 
@@ -548,7 +622,7 @@ function App() {
   }
 
   async function track(id) {
-    if (!requireSession()) return;
+    if (!requireCustomer()) return;
 
     await runAction(async () => {
       setOrderError("");
@@ -570,6 +644,7 @@ function App() {
   }
 
   function askCancel(id) {
+    if (!requireCustomer()) return;
     setConfirmation({
       title: "Cancel this order?",
       detail: `Order #${id} can be cancelled while it is still placed.`,
@@ -591,18 +666,37 @@ function App() {
   }
 
   async function sendMessage(text, retry = false) {
-    if (chatBusy) return;
+    if (chatLock.current || !token) return;
+    chatLock.current = true;
+    const conversationId = conversationRef.current;
 
     const next = retry
       ? messages
-      : [...messages, { role: "user", content: text }];
+      : [
+          ...messages.map((m) => ({
+            ...m,
+            confirmation: undefined,
+            cartEdit: undefined,
+          })),
+          { role: "user", content: text },
+        ];
 
     setMessages(next);
     setChatBusy(true);
     setChatError("");
 
     try {
-      const data = await sendToGenie(next, preferences, token);
+      const data = await sendToGenie(
+        conversationId,
+        retry ? next.at(-1)?.content : text,
+        token,
+        (progress) => {
+          if (conversationRef.current === conversationId)
+            setChatProgress(progress.tool.replaceAll("_", " "));
+        },
+        preferences,
+      );
+      if (conversationRef.current !== conversationId) return;
 
       setMessages([
         ...next,
@@ -610,14 +704,197 @@ function App() {
           role: "assistant",
           content: data.message,
           recommendations: data.recommendations,
+          cart: data.cart,
+          preview: data.preview,
+          confirmation: data.confirmation,
+          cartEdit: data.cartEdit,
         },
       ]);
+      await loadCart();
     } catch (e) {
-      setChatError(messageOf(e));
+      if (conversationRef.current === conversationId)
+        setChatError(messageOf(e));
     } finally {
+      chatLock.current = false;
+      setChatBusy(false);
+      setChatProgress("");
+    }
+  }
+
+  async function confirmChat(confirmation) {
+    if (
+      ["edit", "place", "cancel"].includes(confirmation.type) &&
+      !requireCustomer()
+    ) {
+      return;
+    }
+    if (chatLock.current || !token) return;
+    const conversationId = conversationRef.current;
+    chatLock.current = true;
+    setChatBusy(true);
+    setChatError("");
+    if (confirmation.type === "edit") {
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.cartEdit === confirmation.cartEdit
+            ? { ...m, cartEdit: undefined }
+            : m,
+        ),
+      );
+      try {
+        const edit = confirmation.cartEdit;
+        const current = await commerce.cart(token);
+        const snapshot = (lines) =>
+          JSON.stringify(
+            lines
+              .map(({ dishId, quantity }) => ({ dishId, quantity }))
+              .sort((a, b) => a.dishId.localeCompare(b.dishId)),
+          );
+        if (snapshot(current) !== snapshot(edit.expected))
+          throw new Error("The cart changed. Request the edit again.");
+        const next = new Map(
+          current
+            .filter((line) => line.dishId !== edit.dishId)
+            .map((line) => [line.dishId, line.quantity]),
+        );
+        if (edit.quantity > 0) {
+          const id = edit.replacementDishId || edit.dishId;
+          next.set(id, (next.get(id) || 0) + edit.quantity);
+        }
+        const fill = async (lines) => {
+          for (const [dishId, quantity] of lines) {
+            for (let remaining = quantity; remaining > 0; remaining -= 20) {
+              await commerce.add(dishId, Math.min(20, remaining), token);
+            }
+          }
+        };
+        try {
+          await commerce.clear(token);
+          try {
+            await fill(next);
+          } catch (error) {
+            try {
+              await commerce.clear(token);
+              await fill(current.map((line) => [line.dishId, line.quantity]));
+            } catch {
+              throw new Error("Cart update and restoration failed.");
+            }
+            throw error;
+          }
+        } finally {
+          await loadCart();
+        }
+        setMessages((prev) => [
+          ...prev,
+          { role: "assistant", content: "Cart updated." },
+        ]);
+      } catch (error) {
+        setChatError(
+          messageOf(error) + " Review the cart before trying again.",
+        );
+      } finally {
+        chatLock.current = false;
+        setChatBusy(false);
+      }
+      return;
+    }
+    setMessages((prev) =>
+      prev.map((m) =>
+        m.confirmation?.id === confirmation.id
+          ? { ...m, confirmation: undefined }
+          : m,
+      ),
+    );
+    try {
+      const response = await confirmGenie(conversationId, confirmation, token);
+      if (conversationRef.current !== conversationId) return;
+      if (response.requiresAdditionalConfirmation) {
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: "assistant",
+            content: response.message,
+            confirmation: response.confirmation,
+          },
+        ]);
+        return;
+      }
+      const { result } = response;
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: "assistant",
+          content:
+            confirmation.type === "place"
+              ? "Order placed."
+              : "Order cancelled.",
+          result,
+        },
+      ]);
+      await loadCart();
+    } catch (error) {
+      if (conversationRef.current === conversationId)
+        setChatError(
+          messageOf(error) + " Check the order status before retrying.",
+        );
+    } finally {
+      chatLock.current = false;
       setChatBusy(false);
     }
   }
+
+  function clearChat() {
+    conversationRef.current = crypto.randomUUID();
+    setMessages([]);
+    setChatError("");
+    setChatProgress("");
+  }
+
+  useEffect(() => {
+    conversationRef.current = crypto.randomUUID();
+    setMessages([]);
+    setChatError("");
+  }, [token]);
+
+  useEffect(() => {
+    if (!isCustomer || !token || route !== "orders" || !orders.length) return;
+    let active = true;
+    const timer = setInterval(async () => {
+      const updates = await Promise.all(
+        orders.map(async (order) => {
+          if (
+            !order.orderId ||
+            ["DELIVERED", "CANCELLED"].includes(order.status)
+          )
+            return null;
+          try {
+            return await commerce.track(order.orderId, token);
+          } catch {
+            return null;
+          }
+        }),
+      );
+      if (!active) return;
+      setOrders((previous) => {
+        const next = previous.map((order) => {
+          const update = updates.find(
+            (item) =>
+              item && String(item.orderId ?? item.id) === String(order.orderId),
+          );
+          return update && update.status !== order.status
+            ? { ...order, ...update }
+            : order;
+        });
+        return next.some((order, index) => order !== previous[index])
+          ? next
+          : previous;
+      });
+    }, 15000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, [isCustomer, token, route, orders]);
 
   function askGenie(text) {
     navigate("genie");
@@ -641,7 +918,7 @@ function App() {
     return (
       (!term || `${r.name} ${r.cuisine}`.toLowerCase().includes(term)) &&
       (!cuisine || r.cuisine?.toLowerCase() === cuisine.toLowerCase()) &&
-      (!veg || vegIds?.has(r.id))
+      (!veg || advancedSearch || vegIds?.has(r.id))
     );
   });
 
@@ -656,12 +933,14 @@ function App() {
     setCuisine,
     veg,
     setVeg,
+    advancedSearch,
+    setAdvancedSearch,
     cuisines,
     restaurants: filtered,
     loading:
       sessionLoading ||
       discoveryLoading ||
-      (veg && vegIds === null && restaurants.length > 0),
+      (veg && !advancedSearch && vegIds === null && restaurants.length > 0),
     error: discoveryError,
     open: openMenu,
     retry: () => {
@@ -671,7 +950,7 @@ function App() {
         setRefresh((n) => n + 1);
       }
     },
-    openProfile: () => showModal("profile"),
+    openProfile: () => showModal(customer ? "profile" : "auth"),
   };
 
   return (
@@ -681,8 +960,8 @@ function App() {
         navigate={navigate}
         count={cart.reduce((n, i) => n + i.quantity, 0)}
         openCart={openCart}
-        openProfile={() => showModal("profile")}
-        hasSession={!!session}
+        openProfile={() => showModal(customer ? "profile" : "auth")}
+        hasSession={isCustomer}
       />
 
       <main className="main-wrap">
@@ -721,8 +1000,8 @@ function App() {
             cancel={askCancel}
             busy={busy}
             error={orderError}
-            hasSession={!!session}
-            openProfile={() => showModal("profile")}
+            hasSession={isCustomer}
+            openProfile={() => showModal(customer ? "profile" : "auth")}
           />
         )}
 
@@ -731,13 +1010,16 @@ function App() {
             messages={messages}
             send={sendMessage}
             busy={chatBusy}
+            progress={chatProgress}
+            confirm={confirmChat}
             error={chatError}
             retry={() => sendMessage("", true)}
-            clear={() => {
-              setMessages([]);
-              setChatError("");
-            }}
+            clear={clearChat}
             openMenu={openMenu}
+            available={Boolean(token)}
+            sessionLoading={sessionLoading}
+            sessionError={sessionError}
+            retrySession={() => initializeSession().catch(() => {})}
           />
         )}
 
@@ -752,10 +1034,17 @@ function App() {
         <span>Twiggy Genie</span>
         <span>Your cravings. Your rules. Your Genie.</span>
       </footer>
-
+      {modal === "auth" && (
+        <Auth
+          close={() => setModal("")}
+          onAuthenticated={handleAuthenticated}
+        />
+      )}
       {modal === "profile" && (
         <Preferences
           initial={preferences}
+          customer={customer}
+          logout={logout}
           hasSession={!!session}
           save={savePreferences}
           close={() => setModal("")}
@@ -775,8 +1064,8 @@ function App() {
           change={askChange}
           clear={askClear}
           preview={startPreview}
-          hasSession={!!session}
-          openProfile={() => showModal("profile")}
+          hasSession={isCustomer}
+          openProfile={() => showModal(customer ? "profile" : "auth")}
         />
       )}
 

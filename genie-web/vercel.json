@@ -1,0 +1,20 @@
+{
+  "framework": "vite",
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://commerce.example.invalid/api/:path*"
+    },
+    {
+      "source": "/genie-api/:path*",
+      "destination": "https://genie.example.invalid/:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
