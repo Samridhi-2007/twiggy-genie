@@ -11,5 +11,6 @@ public interface DishRepository
         extends JpaRepository<Dish, String> {
 
     List<Dish> findByRestaurantId(String restaurantId);
+    List<Dish> findByRestaurantIdIn(List<String> restaurantIds);
 
 }
