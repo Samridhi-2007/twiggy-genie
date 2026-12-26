@@ -6,11 +6,11 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://commerce.example.invalid/api/:path*"
+      "destination": "https://twiggy-free-commerce.onrender.com/api/:path*"
     },
     {
       "source": "/genie-api/:path*",
-      "destination": "https://genie.example.invalid/:path*"
+      "destination": "https://twiggy-free-genie.onrender.com/:path*"
     },
     {
       "source": "/(.*)",
